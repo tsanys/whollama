@@ -2,6 +2,7 @@
   "name": "@tsany/whollama",
   "version": "0.4.3",
   "description": "Find the best Ollama model for your hardware, ranked by real benchmarks",
+  "homepage": "https://whollama.tsany.dev",
   "type": "module",
   "bin": {
     "whollama": "dist/index.js"
@@ -27,7 +28,10 @@
     "llm",
     "cli",
     "benchmark",
-    "recommendation"
+    "recommendation",
+    "local-llm",
+    "hardware",
+    "model-recommendation"
   ],
   "license": "MIT",
   "author": "",
