@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Install Whollama with npm and get model recommendations for your Ollama hardware.">
+    <meta name="theme-color" content="#f1efe7">
+    <link rel="canonical" href="https://whollama.tsany.dev/getting-started/">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/styles.css">
+    <title>Getting started with Whollama</title>
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Getting started with Whollama">
+    <meta property="og:description" content="Install the CLI, view recommendations, compare models, or run offline.">
+    <meta property="og:url" content="https://whollama.tsany.dev/getting-started/">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="Whollama home">whollama<span>.</span></a>
+      <nav aria-label="Main navigation">
+        <a aria-current="page" href="/getting-started/">Getting started</a>
+        <a href="/benchmarks/">Benchmark notes</a>
+        <a class="nav-source" href="https://github.com/tsanys/whollama">Source</a>
+      </nav>
+    </header>
+
+    <main id="main" class="article" tabindex="-1">
+      <header class="article-header">
+        <p class="eyebrow">Field note / Installation</p>
+        <h1>Get a recommendation from your terminal.</h1>
+        <p class="article-lede">Whollama is a Node.js command-line tool for finding Ollama models that fit your computer.</p>
+      </header>
+
+      <section class="article-block" aria-labelledby="requirements-title">
+        <h2 id="requirements-title">Before you start</h2>
+        <p>Use Node.js 20.3.0 or newer. Install Ollama if you plan to pull a model; recommendations and comparisons do not require the Ollama daemon.</p>
+      </section>
+
+      <section class="article-block" aria-labelledby="install-title">
+        <h2 id="install-title">Run without installing</h2>
+        <p>Use <code>npx</code> to launch the published package:</p>
+        <pre><code>npx @tsany/whollama</code></pre>
+        <p>To install the command globally instead:</p>
+        <pre><code>npm install --global @tsany/whollama
+whollama</code></pre>
+      </section>
+
+      <section class="article-block" aria-labelledby="commands-title">
+        <h2 id="commands-title">Useful commands</h2>
+        <dl class="command-list">
+          <div>
+            <dt><code>whollama --top 5</code></dt>
+            <dd>Show five recommendations.</dd>
+          </div>
+          <div>
+            <dt><code>whollama --task coding</code></dt>
+            <dd>Filter recommendations by task.</dd>
+          </div>
+          <div>
+            <dt><code>whollama compare qwen3:14b llama3.2:3b</code></dt>
+            <dd>Compare named models from the catalog.</dd>
+          </div>
+          <div>
+            <dt><code>whollama --offline</code></dt>
+            <dd>Skip network requests and use local cache or bundled fallback data.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="article-block closing-block">
+        <h2>See how the ranking works</h2>
+        <p>Benchmark quality is one part of the composite score. Hardware fit, estimated speed, and recency also contribute.</p>
+        <a class="button button-primary" href="/benchmarks/">Read the benchmark notes</a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="wordmark" href="/">whollama<span>.</span></a>
+      <p>Open source under the MIT License.</p>
+      <div class="footer-links">
+        <a href="https://github.com/tsanys/whollama">GitHub</a>
+        <a href="https://www.npmjs.com/package/@tsany/whollama">npm</a>
+        <a href="https://github.com/tsanys/whollama/issues">Report an issue</a>
+      </div>
+    </footer>
+  </body>
+</html>
