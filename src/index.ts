@@ -53,8 +53,11 @@ const VALID_TASKS = new Set([
 ])
 
 function parsePositiveInt(value: string): number {
-  const n = parseInt(value, 10)
-  if (!Number.isFinite(n) || n <= 0) {
+  if (!/^\d+$/.test(value)) {
+    throw new Error(`Expected a positive integer, got "${value}"`)
+  }
+  const n = Number(value)
+  if (!Number.isSafeInteger(n) || n <= 0) {
     throw new Error(`Expected a positive integer, got "${value}"`)
   }
   return n

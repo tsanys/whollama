@@ -223,7 +223,7 @@ describe('safeFetch', () => {
 
 describe('storage (isolated tmp dir)', () => {
   it('rejects path traversal without touching fs', async () => {
-    for (const bad of ['../evil.json', 'a/b.json', 'a\\b.json', '..']) {
+    for (const bad of ['../evil.json', 'a/b.json', 'a\\b.json', '..', '.']) {
       expect(await storage.readJson(bad)).toBeNull()
       await storage.writeJson(bad, { x: 1 })
     }
@@ -232,6 +232,7 @@ describe('storage (isolated tmp dir)', () => {
   it('roundtrips write → read', async () => {
     await storage.writeJson('rt.json', { a: [1, 2], b: 'x' })
     expect(await storage.readJson('rt.json')).toEqual({ a: [1, 2], b: 'x' })
+    expect(readdirSync(TMP).filter((name) => name.endsWith('.tmp'))).toEqual([])
   })
   it('readJson rejects invalid JSON and scalars', async () => {
     const { writeFileSync } = await import('fs')

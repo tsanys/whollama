@@ -1,5 +1,6 @@
 import { safeFetchDetailed } from '../utils/fetch.js'
 import { normalize } from './resolver.js'
+import { isUnsafeRecordKey } from './keys.js'
 import type {
   BenchmarkRefreshReason,
   BenchmarkRefreshStatus,
@@ -125,7 +126,7 @@ export function parseLiveBenchCategories(
   }
 
   for (const [name, value] of Object.entries(record)) {
-    if (name.startsWith('_')) continue
+    if (name.startsWith('_') || isUnsafeRecordKey(name)) continue
     if (
       !name.trim() ||
       !Array.isArray(value) ||
@@ -141,6 +142,7 @@ export function parseLiveBenchCategories(
 
   if (weightsValue && typeof weightsValue === 'object') {
     for (const [name, weight] of Object.entries(weightsValue)) {
+      if (isUnsafeRecordKey(name)) continue
       const numericWeight = Number(weight)
       if (
         suiteNames.has(name) &&

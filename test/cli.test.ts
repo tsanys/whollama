@@ -13,6 +13,15 @@ describe('validateModelName', () => {
     expect(() => validateModelName('x$(whoami)')).toThrow()
     expect(() => validateModelName('a'.repeat(129))).toThrow()
   })
+  it('rejects option-like, traversal, and empty-segment names', () => {
+    expect(() => validateModelName('-rf')).toThrow()
+    expect(() => validateModelName('--help')).toThrow()
+    expect(() => validateModelName('qwen3:14b-')).toThrow()
+    expect(() => validateModelName('../evil')).toThrow()
+    expect(() => validateModelName('a..b')).toThrow()
+    expect(() => validateModelName('a//b')).toThrow()
+    expect(validateModelName('library/qwen3:14b')).toBe('library/qwen3:14b')
+  })
 })
 
 describe('findModel', () => {

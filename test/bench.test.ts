@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach, beforeAll, afterAll } from 'vitest
 import { tmpdir } from 'os'
 import { join } from 'path'
 import { mkdtempSync, rmSync } from 'fs'
-import { tpsFromEval, calibrationRatio, listLocalModels, readCalibration, writeCalibration } from '../src/bench/runner.js'
+import { tpsFromEval, calibrationRatio, listLocalModels, runBench, readCalibration, writeCalibration } from '../src/bench/runner.js'
 import { scoreModel } from '../src/scorer/composite.js'
 import { scoreModels } from '../src/scorer/index.js'
 import type { HardwareInfo } from '../src/hardware/types.js'
@@ -72,6 +72,67 @@ describe('calibration in scoring', () => {
     const base = scoreModel(model(), null, hw)
     expect(scoreModel(model(), null, hw, NaN).speed_tps).toBe(base.speed_tps)
     expect(scoreModel(model(), null, hw, -2).speed_tps).toBe(base.speed_tps)
+  })
+})
+
+describe('runBench (mocked daemon)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+  it('parses eval counts and sanitizes malformed fields', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response(JSON.stringify({ eval_count: 64, eval_duration: 2_000_000_000 })),
+      ),
+    )
+    const result = await runBench('qwen3:8b')
+    expect(result.measured_tps).toBe(32)
+    expect(result.eval_count).toBe(64)
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response(JSON.stringify({ eval_count: 'bad', eval_duration: -1 })),
+      ),
+    )
+    const bad = await runBench('qwen3:8b')
+    expect(bad.measured_tps).toBe(0)
+    expect(bad.eval_count).toBe(0)
+  })
+  it('surfaces ollama errors and rejects oversized or invalid responses', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({ error: 'model not found' }))),
+    )
+    await expect(runBench('m')).rejects.toThrow('ollama error: model not found')
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response('', { headers: { 'content-length': String(2 * 1024 * 1024) } }),
+      ),
+    )
+    await expect(runBench('m')).rejects.toThrow('bench response too large')
+
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('not json')))
+    await expect(runBench('m')).rejects.toThrow('failed to parse bench result')
+  })
+  it('times out while the response body is still streaming', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        const stream = new ReadableStream<Uint8Array>({
+          start(controller) {
+            init?.signal?.addEventListener('abort', () => {
+              controller.error(new DOMException('Aborted', 'AbortError'))
+            })
+          },
+        })
+        return new Response(stream, { status: 200 })
+      }),
+    )
+    await expect(runBench('m', { timeoutMs: 20 })).rejects.toThrow(/timed out/)
   })
 })
 

@@ -1,9 +1,54 @@
 import { safeFetch } from '../utils/fetch.js'
 import { readJson, writeJson } from '../utils/storage.js'
 
-const OLLAMA_HOST = process.env.OLLAMA_HOST ?? 'http://localhost:11434'
+const OLLAMA_HOST = (process.env.OLLAMA_HOST ?? 'http://localhost:11434').replace(/\/+$/, '')
 const BENCH_PROMPT = 'Explain gravity in one sentence.'
 const BENCH_NUM_PREDICT = 64
+const MAX_BENCH_RESPONSE_BYTES = 1024 * 1024
+
+function finiteNonNegative(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0
+    ? value
+    : 0
+}
+
+async function readBenchJson(
+  response: Response,
+  maxBytes: number,
+): Promise<unknown> {
+  const contentLength = Number(response.headers.get('content-length'))
+  if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+    await response.body?.cancel().catch(() => undefined)
+    throw new Error('bench response too large')
+  }
+  if (!response.body) throw new Error('empty bench response')
+
+  const reader = response.body.getReader()
+  const chunks: Uint8Array[] = []
+  let totalBytes = 0
+  try {
+    while (true) {
+      const { value, done } = await reader.read()
+      if (done) break
+      totalBytes += value.byteLength
+      if (totalBytes > maxBytes) {
+        await reader.cancel().catch(() => undefined)
+        throw new Error('bench response too large')
+      }
+      chunks.push(value)
+    }
+  } finally {
+    reader.releaseLock()
+  }
+
+  const body = new Uint8Array(totalBytes)
+  let offset = 0
+  for (const chunk of chunks) {
+    body.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return JSON.parse(new TextDecoder().decode(body))
+}
 
 export interface BenchResult {
   model: string
@@ -70,48 +115,75 @@ export async function runBench(
 
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
-  let res: Response
-  try {
-    res = await fetch(`${OLLAMA_HOST}/api/generate`, {
-      method: 'POST',
-      signal: controller.signal,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model,
-        prompt: BENCH_PROMPT,
-        stream: false,
-        options: { num_predict: numPredict },
-      }),
+  const timedOut = (): boolean => controller.signal.aborted
+  const timeoutError = (cause?: unknown): Error =>
+    new Error(`bench timed out after ${timeoutMs / 1000}s`, {
+      ...(cause === undefined ? {} : { cause }),
     })
-  } catch (err) {
-    clearTimeout(timer)
-    if (err instanceof Error && err.name === 'AbortError') {
-      throw new Error(`bench timed out after ${timeoutMs / 1000}s`, { cause: err })
-    }
-    throw new Error('ollama request failed (is `ollama serve` running?)', { cause: err })
-  }
-  clearTimeout(timer)
-  if (!res.ok) {
-    throw new Error(`ollama generate failed: HTTP ${res.status}`)
-  }
-  let data: { eval_count?: number; eval_duration?: number; error?: string }
+
   try {
-    data = (await res.json()) as typeof data
-  } catch (err) {
-    throw new Error('failed to parse bench result', { cause: err })
-  }
-  if (typeof data.error === 'string' && data.error) {
-    throw new Error(`ollama error: ${data.error}`)
-  }
-  const wall_s = (Date.now() - started) / 1000
-  const eval_count = data.eval_count ?? 0
-  const eval_duration_s = (data.eval_duration ?? 0) / 1e9
-  return {
-    model,
-    measured_tps: tpsFromEval(eval_count, data.eval_duration ?? 0),
-    eval_count,
-    eval_duration_s: Math.round(eval_duration_s * 100) / 100,
-    wall_s: Math.round(wall_s * 100) / 100,
+    let res: Response
+    try {
+      res = await fetch(`${OLLAMA_HOST}/api/generate`, {
+        method: 'POST',
+        signal: controller.signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model,
+          prompt: BENCH_PROMPT,
+          stream: false,
+          options: { num_predict: numPredict },
+        }),
+      })
+    } catch (err) {
+      if (
+        timedOut() ||
+        (err instanceof Error && err.name === 'AbortError')
+      ) {
+        throw timeoutError(err)
+      }
+      throw new Error('ollama request failed (is `ollama serve` running?)', { cause: err })
+    }
+    if (!res.ok) {
+      await res.body?.cancel().catch(() => undefined)
+      throw new Error(`ollama generate failed: HTTP ${res.status}`)
+    }
+
+    let data: { eval_count?: unknown; eval_duration?: unknown; error?: unknown }
+    try {
+      const parsed = await readBenchJson(res, MAX_BENCH_RESPONSE_BYTES)
+      if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+        throw new Error('not an object')
+      }
+      data = parsed as typeof data
+    } catch (err) {
+      if (
+        timedOut() ||
+        (err instanceof Error && err.name === 'AbortError')
+      ) {
+        throw timeoutError(err)
+      }
+      if (err instanceof Error && err.message === 'bench response too large') {
+        throw err
+      }
+      throw new Error('failed to parse bench result', { cause: err })
+    }
+    if (typeof data.error === 'string' && data.error) {
+      throw new Error(`ollama error: ${data.error}`)
+    }
+    const wall_s = (Date.now() - started) / 1000
+    const eval_count = finiteNonNegative(data.eval_count)
+    const eval_durationNs = finiteNonNegative(data.eval_duration)
+    const eval_duration_s = eval_durationNs / 1e9
+    return {
+      model,
+      measured_tps: tpsFromEval(eval_count, eval_durationNs),
+      eval_count,
+      eval_duration_s: Math.round(eval_duration_s * 100) / 100,
+      wall_s: Math.round(wall_s * 100) / 100,
+    }
+  } finally {
+    clearTimeout(timer)
   }
 }
 

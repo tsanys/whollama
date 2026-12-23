@@ -14,6 +14,8 @@ import {
   dedupeModels,
   dedupeItems,
   scrapeCatalog,
+  scrapeTagVariants,
+  isSafeCatalogModelName,
 } from '../src/catalog/scraper.js'
 
 vi.mock('../src/utils/fetch.js', () => ({ safeFetch: vi.fn() }))
@@ -225,6 +227,40 @@ describe('parseCatalogListHtml', () => {
   it('skips oversized names from scraped links', () => {
     const html = `<ul><li><a href="/library/${'m'.repeat(129)}">model</a></li></ul>`
     expect(parseCatalogListHtml(html)).toHaveLength(0)
+  })
+  it('drops unsafe slugs such as traversal and query characters', () => {
+    const html = `<ul>
+      <li><a href="/library/../evil">e</a></li>
+      <li><a href="/library/foo#bar">q</a></li>
+      <li><a href="/library/-leading">l</a></li>
+      <li><a href="/library/good-model">g</a></li>
+    </ul>`
+    const items = parseCatalogListHtml(html)
+    expect(items.map((item) => item.name)).toEqual(['good-model'])
+  })
+})
+
+describe('catalog model slug and URL validation', () => {
+  it('accepts library slugs and rejects path/query characters', () => {
+    expect(isSafeCatalogModelName('qwen3')).toBe(true)
+    expect(isSafeCatalogModelName('llama3.2')).toBe(true)
+    expect(isSafeCatalogModelName('gemma-3')).toBe(true)
+    expect(isSafeCatalogModelName('../evil')).toBe(false)
+    expect(isSafeCatalogModelName('foo/tags')).toBe(false)
+    expect(isSafeCatalogModelName('foo?x=1')).toBe(false)
+    expect(isSafeCatalogModelName('-foo')).toBe(false)
+    expect(isSafeCatalogModelName('foo-')).toBe(false)
+  })
+  it('scrapeTagVariants rejects unsafe names before fetching and encodes safe ones', async () => {
+    mockedSafeFetch.mockResolvedValue(null)
+    await expect(scrapeTagVariants('../evil')).resolves.toEqual([])
+    expect(mockedSafeFetch).not.toHaveBeenCalled()
+
+    await scrapeTagVariants('qwen3')
+    expect(mockedSafeFetch).toHaveBeenCalledWith(
+      'https://ollama.com/library/qwen3/tags',
+      expect.objectContaining({ accept: 'application/json' }),
+    )
   })
 })
 

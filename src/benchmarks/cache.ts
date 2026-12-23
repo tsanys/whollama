@@ -5,6 +5,7 @@ import {
   type CacheMetadata,
 } from '../utils/storage.js'
 import { BENCHMARK_NORMALIZATION_VERSION, normalizeBenchmarkScores } from './normalize.js'
+import { isUnsafeRecordKey } from './keys.js'
 import type {
   BenchmarkRefreshReason,
   BenchmarkRefreshStatus,
@@ -27,6 +28,7 @@ function isSaneScores(scores: unknown): scores is Record<string, BenchmarkScore>
   }
   const keys = Object.keys(scores)
   if (keys.length < MIN_CACHED_SCORES) return false
+  if (keys.some(isUnsafeRecordKey)) return false
   for (const rawEntry of Object.values(scores)) {
     if (typeof rawEntry !== 'object' || rawEntry === null || Array.isArray(rawEntry)) {
       return false
@@ -183,6 +185,7 @@ function isRefreshStatus(value: unknown): value is BenchmarkRefreshStatus {
         ([name, weight]) =>
           !name.trim() ||
           name.length > 64 ||
+          isUnsafeRecordKey(name) ||
           /[\u0000-\u001f\u007f]/.test(name) ||
           typeof weight !== 'number' ||
           !Number.isFinite(weight) ||
