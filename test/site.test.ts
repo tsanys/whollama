@@ -72,6 +72,8 @@ describe('project site', () => {
       expect(html.match(/src="\/lockup-light\.svg"/g)).toHaveLength(2)
       expect(html).toContain('class="brand-logo"')
       expect(html).toContain('aria-label="Whollama home"')
+      expect(html).toMatch(/<a class="nav-source"[\s\S]*?<svg[\s\S]*?<\/svg>[\s\S]*?<span>GitHub<\/span>[\s\S]*?<\/a>/)
+      expect(html).toContain('<script src="/site.js" defer></script>')
     }
   })
 
@@ -91,6 +93,7 @@ describe('project site', () => {
       'fonts/JetBrainsMono-SemiBold.woff2',
       'fonts/JetBrainsMono-Bold.woff2',
       'fonts/OFL.txt',
+      'site.js',
     ]
     for (const asset of requiredAssets) {
       const content = await readFile(path.join(SITE, asset))
@@ -125,6 +128,13 @@ describe('project site', () => {
     expect(styles).toContain('.brand-logo')
     expect(styles).toContain('font-family: "JetBrains Mono"')
     expect(styles).toContain('/fonts/JetBrainsMono-Regular.woff2')
+    expect(styles).toContain('.code-block')
+    expect(styles).toContain('.copy-button')
+    expect(styles).toMatch(/\.article\s*\{[^}]*width:\s*min\(100% - 3rem, 76rem\)/)
     expect(styles).not.toContain('Georgia')
+
+    const script = await readFile(path.join(SITE, 'site.js'), 'utf8')
+    expect(script).toContain('copy-button')
+    expect(script).toContain('navigator.clipboard.writeText')
   })
 })
