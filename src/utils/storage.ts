@@ -1,9 +1,11 @@
 import * as fs from 'fs/promises'
 import * as path from 'path'
 import * as os from 'os'
+import { randomBytes } from 'crypto'
 
 const DEFAULT_DIR = path.join(os.homedir(), '.whollama')
 const DEFAULT_MAX_JSON_BYTES = 16 * 1024 * 1024
+const SAFE_FILENAME = /^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,126}[A-Za-z0-9])?$/
 
 export interface CacheMetadata {
   freshness: 'fresh' | 'stale'
@@ -24,7 +26,7 @@ async function ensureDir(dir: string): Promise<void> {
 }
 
 function isSafeFilename(filename: string): boolean {
-  return /^[A-Za-z0-9._-]+$/.test(filename) && !filename.includes('..')
+  return SAFE_FILENAME.test(filename) && !filename.includes('..')
 }
 
 export function getWhollamaDir(): string {
@@ -59,13 +61,19 @@ export async function writeJson(
     if (!isSafeFilename(filename)) return
     await ensureDir(whollamaDir())
     const filePath = path.join(whollamaDir(), filename)
-    // Atomic write: tmp + rename (never leave half-written cache)
-    const tmpPath = `${filePath}.${process.pid}.tmp`
-    await fs.writeFile(tmpPath, JSON.stringify(data, null, 2), {
-      encoding: 'utf-8',
-      mode: 0o600,
-    })
-    await fs.rename(tmpPath, filePath)
+    // Atomic write: unique tmp file (O_EXCL) + rename (never leave half-written cache)
+    const tmpPath = `${filePath}.${process.pid}.${randomBytes(6).toString('hex')}.tmp`
+    try {
+      await fs.writeFile(tmpPath, JSON.stringify(data, null, 2), {
+        encoding: 'utf-8',
+        mode: 0o600,
+        flag: 'wx',
+      })
+      await fs.rename(tmpPath, filePath)
+    } catch (err) {
+      await fs.rm(tmpPath, { force: true }).catch(() => undefined)
+      throw err
+    }
   } catch {
     // Cache writes must never crash the CLI (offline philosophy)
   }

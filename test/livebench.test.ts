@@ -36,6 +36,20 @@ describe('parseLiveBenchCategories', () => {
       weights: {},
     })
   })
+
+  it('ignores __proto__ suite and weight keys without polluting prototypes', () => {
+    const parsed = JSON.parse(
+      '{"reasoning":["logic"],"__proto__":["x"],"_overall_weights":{"reasoning":1,"__proto__":9}}',
+    )
+    const categories = parseLiveBenchCategories(parsed)
+    expect(categories).toEqual({
+      suites: [['reasoning', ['logic']]],
+      weights: { reasoning: 1 },
+    })
+    expect(Object.getPrototypeOf(categories?.weights)).toBe(Object.prototype)
+    expect(Object.hasOwn(categories?.weights ?? {}, '__proto__')).toBe(false)
+    expect(({} as Record<string, unknown>).reasoning).toBeUndefined()
+  })
 })
 
 describe('parseLiveBenchTable', () => {

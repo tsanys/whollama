@@ -64,8 +64,8 @@ export async function listCommand(options: ListOptions): Promise<void> {
   } as const
 
   if (options.json) {
-    console.log(renderJson(results.slice(0, 100), hardware, dataSources))
+    console.log(renderJson(options.all ? results : results.slice(0, 100), hardware, dataSources))
   } else {
-    renderTable(results.slice(0, 50), hardware, options.task, dataSources)
+    renderTable(options.all ? results : results.slice(0, 50), hardware, options.task, dataSources)
   }
 }

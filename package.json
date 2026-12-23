@@ -1,6 +1,6 @@
 {
   "name": "@tsany/whollama",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "description": "Find the best Ollama model for your hardware, ranked by real benchmarks",
   "type": "module",
   "bin": {
@@ -14,7 +14,7 @@
     "data"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc",
     "postbuild": "chmod +x dist/index.js",
     "dev": "tsx src/index.ts",
     "test": "vitest run",
@@ -40,7 +40,7 @@
     "cli-table3": "^0.6.5",
     "commander": "^15.0.0",
     "execa": "^9.6.1",
-    "node-html-parser": "^7.1.0",
+    "node-html-parser": "^9.0.22",
     "ora": "^8.2.0"
   },
   "devDependencies": {

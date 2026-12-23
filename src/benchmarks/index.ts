@@ -9,6 +9,7 @@ import {
 } from './cache.js'
 import { fetchLiveBench } from './livebench.js'
 import { normalizeBenchmarkScores, normalizeLiveBenchScores } from './normalize.js'
+import { isUnsafeRecordKey } from './keys.js'
 import type {
   BenchmarkRefreshStatus,
   BenchmarkScore,
@@ -69,7 +70,8 @@ export async function getBenchmarkScores(
       // Merge curated fallback for models missing from live (keeps offline value prop)
       const curated = await loadCuratedBenchmarks()
       for (const [key, entry] of Object.entries(curated)) {
-        if (!(key in liveScores)) {
+        if (isUnsafeRecordKey(key)) continue
+        if (!Object.hasOwn(liveScores, key)) {
           liveScores[key] = { ...entry, tier: 'curated' }
         }
       }
@@ -126,6 +128,7 @@ async function loadCuratedBenchmarks(): Promise<
     const parsed = JSON.parse(data) as Record<string, BenchmarkScore>
     // Normalize entries missing model_id (bundled JSON uses key as id)
     for (const [key, entry] of Object.entries(parsed)) {
+      if (isUnsafeRecordKey(key)) continue
       if (!entry.model_id) entry.model_id = key
     }
     return parsed

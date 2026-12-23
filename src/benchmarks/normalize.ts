@@ -1,4 +1,5 @@
 import type { BenchmarkScore } from './types.js'
+import { isUnsafeRecordKey } from './keys.js'
 
 export const BENCHMARK_NORMALIZATION_VERSION = 'livebench-primary-v1'
 
@@ -26,6 +27,7 @@ export function normalizeBenchmarkScores(
 ): Record<string, BenchmarkScore> {
   const normalized: Record<string, BenchmarkScore> = {}
   for (const key of Object.keys(scores).sort((a, b) => a.localeCompare(b))) {
+    if (isUnsafeRecordKey(key)) continue
     const entry = scores[key]
     const liveBenchScore = entry.sources?.livebench
     const hasLiveBenchScore =
@@ -55,6 +57,7 @@ export function normalizeLiveBenchScores(
   for (const [modelId, score] of scores) {
     if (
       !modelId ||
+      isUnsafeRecordKey(modelId) ||
       !Number.isFinite(score) ||
       score < 0 ||
       score > 100 ||

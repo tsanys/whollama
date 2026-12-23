@@ -15,11 +15,18 @@ export interface PullOptions {
   vram?: number
 }
 
+const MODEL_NAME_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9._:/-]{0,126}[A-Za-z0-9])?$/
+
 export function validateModelName(model: string): string {
   const trimmed = model.trim()
   if (!trimmed) throw new Error('Model name is required')
-  // Allow only ollama-style names: letters, numbers, . _ - : / (no shell metachars, no ANSI)
-  if (!/^[A-Za-z0-9._\-:/]+$/.test(trimmed) || trimmed.length > 128) {
+  // Ollama-style names: letters, numbers, . _ - : /; must start and end
+  // alphanumeric so a crafted name cannot be parsed as a CLI option.
+  if (
+    !MODEL_NAME_PATTERN.test(trimmed) ||
+    trimmed.includes('..') ||
+    trimmed.includes('//')
+  ) {
     throw new Error(`Invalid model name "${model}"`)
   }
   return trimmed
@@ -62,9 +69,10 @@ export async function pullCommand(options: PullOptions): Promise<void> {
     return
   }
 
-  console.log(`\nPulling ${selected.name}...`)
+  const pullName = validateModelName(selected.name)
+  console.log(`\nPulling ${pullName}...`)
   try {
-    await execa('ollama', ['pull', selected.name], { stdio: 'inherit' })
+    await execa('ollama', ['pull', pullName], { stdio: 'inherit' })
   } catch (err) {
     console.error('Failed to pull model:', err)
     process.exit(1)

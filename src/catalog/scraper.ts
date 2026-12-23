@@ -15,6 +15,13 @@ interface ScrapedModelInfo {
   tags: ModelTag[]
 }
 
+/** Library page slugs: one path segment, no separators or dot-dot. */
+const CATALOG_MODEL_NAME_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,126}[A-Za-z0-9])?$/
+
+export function isSafeCatalogModelName(name: string): boolean {
+  return CATALOG_MODEL_NAME_PATTERN.test(name) && !name.includes('..')
+}
+
 function skipControlString(text: string, start: number): number {
   let index = start
   while (index < text.length) {
@@ -177,7 +184,7 @@ export function parseCatalogListHtml(html: string): ScrapedModelInfo[] {
     const href = link.getAttribute('href')
     if (!href) continue
     const name = sanitizeScraped(href.replace('/library/', '').split('?')[0])
-    if (!name || name.length > 128 || name.includes('/tags')) continue
+    if (!name || !isSafeCatalogModelName(name)) continue
 
     const p = li.querySelector('p')
     const description = sanitizeScraped(p?.textContent?.trim() ?? '')
@@ -262,7 +269,8 @@ export async function scrapeTagVariants(
   modelName: string,
   signal?: AbortSignal,
 ): Promise<TagVariant[]> {
-  const url = `https://ollama.com/library/${modelName}/tags`
+  if (!isSafeCatalogModelName(modelName)) return []
+  const url = `https://ollama.com/library/${encodeURIComponent(modelName)}/tags`
   // Ask for JSON: the site serves `{"tags": [...]}` via content negotiation,
   // which is smaller and immune to markup churn. HTML is the fallback.
   const response = await safeFetch(url, {
