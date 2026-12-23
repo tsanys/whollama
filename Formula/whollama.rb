@@ -2,10 +2,10 @@ class Whollama < Formula
   desc "Find the best Ollama model for your hardware, ranked by real benchmarks"
   homepage "https://github.com/tsanys/whollama"
   # npm release tarball — URL pattern is stable across versions.
-  url "https://registry.npmjs.org/@tsany/whollama/-/whollama-0.4.6.tgz"
+  url "https://registry.npmjs.org/@tsany/whollama/-/whollama-0.4.7.tgz"
   # Refresh on every release: `npm view @tsany/whollama@<version> dist.shasum`
   # then `brew audit --new whollama && brew test whollama`.
-  sha256 "4d9e5c4f4ea9d0828aba70c5373bb9de8b680110"
+  sha256 "cfb43f35877e781dd75eb185d82e265253a092d8"
   license "MIT"
 
   depends_on "node"
