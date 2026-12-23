@@ -4,6 +4,8 @@
 
 Auto-detect your GPU/CPU/RAM and get ranked recommendations from the Ollama library — scored by real benchmark data, not just parameter count.
 
+[Project site](https://whollama.tsany.dev) · [Getting started](https://whollama.tsany.dev/getting-started/) · [Benchmark notes](https://whollama.tsany.dev/benchmarks/)
+
 ## Quick Start
 
 ```bash
