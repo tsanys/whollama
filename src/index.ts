@@ -13,6 +13,11 @@ import { benchCommand } from './cli/commands/bench.js'
 import { updateCommand } from './cli/commands/update.js'
 import { compareCommand } from './cli/commands/compare.js'
 import { failSpinner } from './cli/spinner.js'
+import {
+  renderBanner,
+  shouldShowBanner,
+  shouldUseBannerColor,
+} from './cli/banner.js'
 
 interface PackageJson {
   version?: string
@@ -37,9 +42,26 @@ program
   .option('--no-color', 'Disable colored output')
   .option('--verbose', 'Show detailed logging')
   .option('--offline', 'Force offline mode')
-  .hook('preAction', (cmd) => {
-    if (cmd.getOptionValue('noColor')) {
+  .hook('preAction', (_thisCommand, actionCommand) => {
+    const opts = actionCommand.optsWithGlobals()
+    if (opts.noColor) {
       chalk.level = 0
+    }
+    if (
+      shouldShowBanner({
+        stream: process.stdout,
+        json: Boolean(opts.json),
+      })
+    ) {
+      console.log(
+        renderBanner({
+          version: pkg.version ?? '',
+          color: shouldUseBannerColor(
+            process.stdout,
+            Boolean(opts.noColor),
+          ),
+        }),
+      )
     }
   })
 

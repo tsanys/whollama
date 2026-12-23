@@ -50,4 +50,73 @@ describe('project site', () => {
       expect(html).toContain('href="/benchmarks/"')
     }
   })
+
+  it('wires brand icons, manifest, social image, and logo lockups into every page', async () => {
+    const pages = [
+      'index.html',
+      'getting-started/index.html',
+      'benchmarks/index.html',
+    ]
+    const headTags = [
+      '<link rel="icon" href="/favicon.ico" sizes="32x32">',
+      '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
+      '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
+      '<link rel="manifest" href="/site.webmanifest">',
+      '<meta property="og:image" content="https://whollama.tsany.dev/og-image.png">',
+    ]
+
+    for (const file of pages) {
+      const html = await readFile(path.join(SITE, file), 'utf8')
+      for (const tag of headTags) expect(html).toContain(tag)
+      expect(html).not.toContain('data:image/svg+xml')
+      expect(html.match(/src="\/lockup-light\.svg"/g)).toHaveLength(2)
+      expect(html).toContain('class="brand-logo"')
+      expect(html).toContain('aria-label="Whollama home"')
+    }
+  })
+
+  it('ships every referenced brand asset with a valid manifest', async () => {
+    const requiredAssets = [
+      'favicon.ico',
+      'favicon.svg',
+      'apple-touch-icon.png',
+      'icon-192.png',
+      'icon-512.png',
+      'icon-maskable-512.png',
+      'og-image.png',
+      'site.webmanifest',
+      'lockup-light.svg',
+    ]
+    for (const asset of requiredAssets) {
+      const content = await readFile(path.join(SITE, asset))
+      expect(content.byteLength).toBeGreaterThan(0)
+    }
+
+    const manifest = JSON.parse(
+      await readFile(path.join(SITE, 'site.webmanifest'), 'utf8'),
+    ) as {
+      name: string
+      short_name: string
+      theme_color: string
+      background_color: string
+      icons: Array<{ src: string }>
+    }
+    expect(manifest).toMatchObject({
+      name: 'Whollama',
+      short_name: 'Whollama',
+      theme_color: '#f1efe7',
+      background_color: '#f1efe7',
+    })
+    expect(manifest.icons.map((icon) => icon.src)).toEqual([
+      '/icon-192.png',
+      '/icon-512.png',
+      '/icon-maskable-512.png',
+    ])
+
+    const lockup = await readFile(path.join(SITE, 'lockup-light.svg'), 'utf8')
+    expect(lockup).toContain('<svg')
+    expect(lockup).toContain('aria-label="Whollama"')
+    const styles = await readFile(path.join(SITE, 'styles.css'), 'utf8')
+    expect(styles).toContain('.brand-logo')
+  })
 })

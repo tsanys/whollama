@@ -1,5 +1,11 @@
 # whollama
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/tsanys/whollama/main/whollama-assets/png/lockup-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/tsanys/whollama/main/whollama-assets/png/lockup-light.png">
+  <img src="https://raw.githubusercontent.com/tsanys/whollama/main/whollama-assets/png/lockup-light.png" alt="Whollama" width="420">
+</picture>
+
 > Find the best Ollama model for your hardware, ranked by real benchmarks.
 
 Auto-detect your GPU/CPU/RAM and get ranked recommendations from the Ollama library — scored by real benchmark data, not just parameter count.
