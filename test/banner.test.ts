@@ -24,7 +24,7 @@ describe('renderBanner', () => {
     expect(output).toContain('████▀████▄')
     expect(output).toContain('whollama.')
     expect(output).toContain(' v1.0.0')
-    expect(output).toContain('model Ollama yang pas untuk mesinmu')
+    expect(output).toContain('the right Ollama model for your machine')
     expect(output).not.toContain('\x1b[')
   })
 

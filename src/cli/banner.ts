@@ -23,7 +23,7 @@ export function renderBanner({
   const title = bold('whollama') + green('.') + (version ? ` v${version}` : '')
   const side = new Map<number, string>([
     [2, title],
-    [3, 'model Ollama yang pas untuk mesinmu'],
+    [3, 'the right Ollama model for your machine'],
   ])
   return ART.map(
     (line, i) => `  ${green(line.padEnd(12))}${side.get(i) ?? ''}`,
