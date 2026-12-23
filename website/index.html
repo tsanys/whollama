@@ -10,7 +10,9 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
-    <link rel="stylesheet" href="/styles.css?v=4">
+    <link rel="preload" href="/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/JetBrainsMono-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/styles.css?v=5">
     <title>Whollama | Choose an Ollama model for your hardware</title>
     <meta property="og:type" content="website">
     <meta property="og:title" content="Whollama | Choose an Ollama model for your hardware">
@@ -47,20 +49,24 @@
 
     <main id="main" tabindex="-1">
       <section class="hero">
-        <div class="hero-copy">
+        <div class="hero-head">
           <p class="eyebrow">A field guide for local models</p>
           <h1>Choose an Ollama model for the machine you have.</h1>
-          <p class="hero-summary">Whollama checks your hardware, filters models by fit, then ranks the candidates with benchmark quality, estimated speed, and model recency.</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="/getting-started/">Install Whollama</a>
-            <a class="text-link" href="https://www.npmjs.com/package/@tsany/whollama">View the npm package</a>
-          </div>
         </div>
-        <aside class="command-note" aria-label="Quick start command">
-          <p class="note-label">Start from your terminal</p>
-          <pre><code>npx @tsany/whollama</code></pre>
-          <p>No account or API key is needed for recommendations.</p>
-        </aside>
+        <div class="hero-body">
+          <div class="hero-lead">
+            <p class="hero-summary">Whollama checks your hardware, filters models by fit, then ranks the candidates with benchmark quality, estimated speed, and model recency.</p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="/getting-started/">Install Whollama</a>
+              <a class="text-link" href="https://www.npmjs.com/package/@tsany/whollama">View the npm package</a>
+            </div>
+          </div>
+          <aside class="command-note" aria-label="Quick start command">
+            <p class="note-label">Start from your terminal</p>
+            <pre><code>npx @tsany/whollama</code></pre>
+            <p>No account or API key is needed for recommendations.</p>
+          </aside>
+        </div>
       </section>
 
       <section class="field-section" aria-labelledby="signals-title">
@@ -86,7 +92,7 @@
       </section>
 
       <section class="offline-section" aria-labelledby="offline-title">
-        <div>
+        <div class="offline-head">
           <p class="eyebrow">Keep a local path</p>
           <h2 id="offline-title">Recommendations still work offline.</h2>
         </div>
