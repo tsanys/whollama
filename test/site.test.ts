@@ -86,6 +86,11 @@ describe('project site', () => {
       'og-image.png',
       'site.webmanifest',
       'lockup-light.svg',
+      'fonts/JetBrainsMono-Regular.woff2',
+      'fonts/JetBrainsMono-Medium.woff2',
+      'fonts/JetBrainsMono-SemiBold.woff2',
+      'fonts/JetBrainsMono-Bold.woff2',
+      'fonts/OFL.txt',
     ]
     for (const asset of requiredAssets) {
       const content = await readFile(path.join(SITE, asset))
@@ -118,5 +123,8 @@ describe('project site', () => {
     expect(lockup).toContain('aria-label="Whollama"')
     const styles = await readFile(path.join(SITE, 'styles.css'), 'utf8')
     expect(styles).toContain('.brand-logo')
+    expect(styles).toContain('font-family: "JetBrains Mono"')
+    expect(styles).toContain('/fonts/JetBrainsMono-Regular.woff2')
+    expect(styles).not.toContain('Georgia')
   })
 })
