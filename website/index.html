@@ -12,16 +12,16 @@
     <link rel="manifest" href="/site.webmanifest">
     <link rel="preload" href="/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/JetBrainsMono-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/styles.css?v=6">
+    <link rel="stylesheet" href="/styles.css?v=21">
     <title>Whollama | Choose an Ollama model for your hardware</title>
     <meta property="og:type" content="website">
     <meta property="og:title" content="Whollama | Choose an Ollama model for your hardware">
-    <meta property="og:description" content="A command-line guide to Ollama models that fit your machine.">
+    <meta property="og:description" content="Whollama reads your hardware, then ranks Ollama models that fit.">
     <meta property="og:url" content="https://whollama.tsany.dev/">
     <meta property="og:image" content="https://whollama.tsany.dev/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Whollama — the right Ollama model for your machine">
+    <meta property="og:image:alt" content="Whollama ranks Ollama models that fit the machine you have.">
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -35,7 +35,7 @@
         "license": "https://opensource.org/license/mit"
       }
     </script>
-    <script src="/site.js" defer></script>
+    <script src="/site.js?v=14" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -44,78 +44,245 @@
       <nav aria-label="Main navigation">
         <a href="/getting-started/">Getting started</a>
         <a href="/benchmarks/">Benchmark notes</a>
-        <a class="nav-source" href="https://github.com/tsanys/whollama">
-          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-          <span>GitHub</span>
-        </a>
       </nav>
+      <div class="header-actions">
+        <a class="icon-link" href="https://github.com/tsanys/whollama" aria-label="GitHub">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        </a>
+        <a class="pill-button" href="/getting-started/">Install</a>
+      </div>
     </header>
 
     <main id="main" tabindex="-1">
-      <section class="hero">
-        <div class="hero-head">
-          <p class="eyebrow">A field guide for local models</p>
-          <h1>Choose an Ollama model for the machine you have.</h1>
+      <section class="hero" data-reveal>
+        <p class="status-pill"><span class="status-dot" aria-hidden="true"></span>CLI · no account</p>
+        <h1>Choose an Ollama model for <span class="accent">the machine you have.</span></h1>
+        <p class="hero-summary">Whollama reads the GPU, memory, and disk on this machine, then ranks Ollama models that fit. Benchmark quality, estimated speed, and model recency decide the order.</p>
+        <div class="cta-cli">
+          <span class="cta-prompt" aria-hidden="true">$</span>
+          <pre><code>npx @tsany/whollama</code></pre>
         </div>
-        <div class="hero-body">
-          <div class="hero-lead">
-            <p class="hero-summary">Whollama checks your hardware, filters models by fit, then ranks the candidates with benchmark quality, estimated speed, and model recency.</p>
-            <div class="hero-actions">
-              <a class="button button-primary" href="/getting-started/">Install Whollama</a>
-              <a class="text-link" href="https://www.npmjs.com/package/@tsany/whollama">View the npm package</a>
+        <p class="pill-caption">No account or API key is needed for recommendations.</p>
+        <div class="flow-link" aria-hidden="true">
+          <span class="flow-node">Whollama</span>
+          <span class="flow-stem"></span>
+          <svg class="flow-fan" viewBox="0 0 720 72" focusable="false">
+            <path d="M360 0 C360 36 120 28 120 72" />
+            <path d="M360 0 C360 40 360 40 360 72" />
+            <path d="M360 0 C360 36 600 28 600 72" />
+          </svg>
+        </div>
+        <div class="wall" aria-label="Example picks from the project readme">
+          <article class="wall-card">
+            <span class="wall-rank">1</span>
+            <strong>qwen3:14b</strong>
+            <span>14.0B · Q4_K_M</span>
+            <span>87.4 · Fits · ~22 t/s</span>
+          </article>
+          <article class="wall-card">
+            <span class="wall-rank">2</span>
+            <strong>gemma4:12b</strong>
+            <span>12.0B · Q4_K_M</span>
+            <span>84.1 · Fits · ~28 t/s</span>
+          </article>
+          <article class="wall-card">
+            <span class="wall-rank">3</span>
+            <strong>llama3.2:3b</strong>
+            <span>3.0B · Q4_K_M</span>
+            <span>71.2 · Fits · ~65 t/s</span>
+          </article>
+        </div>
+        <p class="pill-caption">Example from the project readme. Not a live ranking.</p>
+      </section>
+
+      <section class="steps" data-reveal aria-labelledby="steps-title">
+        <h2 id="steps-title">It checks the machine, then ranks what fits.</h2>
+        <div class="steps-grid">
+          <article>
+            <h3>Detect</h3>
+            <code>whollama</code>
+            <p>Reads the GPU, memory, and free disk before a model is suggested.</p>
+          </article>
+          <article>
+            <h3>Rank</h3>
+            <code>whollama --explain</code>
+            <p>Orders the models that fit by benchmark quality, speed, and recency.</p>
+          </article>
+          <article>
+            <h3>Pull</h3>
+            <code>ollama pull</code>
+            <p>The top pick prints the Ollama command. Pull needs the Ollama daemon. Recommendations do not.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="method" data-reveal aria-labelledby="method-title">
+        <h2 id="method-title">A high benchmark score does not decide alone.</h2>
+        <p class="method-lead">The scorer weights a 100-point composite as benchmark quality 50, VRAM fit 25, estimated speed 15, and recency 10.</p>
+        <div class="stat-row">
+          <p><strong>50</strong><span>Benchmark quality</span></p>
+          <p><strong>25</strong><span>VRAM fit</span></p>
+          <p><strong>15</strong><span>Estimated speed</span></p>
+        </div>
+        <figure class="specimen">
+          <figcaption>Example from the project readme. Not a live ranking.</figcaption>
+          <div class="plate">
+            <pre class="hardware-pre">╭───────────────────────────────────╮
+│ GPU: Apple M1 Pro | 16 GB unified │
+│ BW: 200 GB/s                      │
+│ RAM: 16 GB  •  Disk: 450 GB free  │
+╰───────────────────────────────────╯</pre>
+            <div class="rank-scroll">
+              <table>
+                <caption>Recommended Models (task: general)</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Model</th>
+                    <th scope="col">Params</th>
+                    <th scope="col" class="col-quant">Quant</th>
+                    <th scope="col">Est. GB</th>
+                    <th scope="col">Disk</th>
+                    <th scope="col">Score</th>
+                    <th scope="col" class="col-speed">Speed</th>
+                    <th scope="col" class="col-tags">Tags</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="is-top">
+                    <td>1</td>
+                    <td class="model">qwen3:14b</td>
+                    <td>14.0B</td>
+                    <td class="col-quant">Q4_K_M</td>
+                    <td>~7.9 GB</td>
+                    <td class="fit">Fits</td>
+                    <td class="score">87.4</td>
+                    <td class="col-speed">~22 t/s</td>
+                    <td class="col-tags">tools</td>
+                  </tr>
+                  <tr>
+                    <td>2</td>
+                    <td>gemma4:12b</td>
+                    <td>12.0B</td>
+                    <td class="col-quant">Q4_K_M</td>
+                    <td>~6.8 GB</td>
+                    <td class="fit">Fits</td>
+                    <td>84.1</td>
+                    <td class="col-speed">~28 t/s</td>
+                    <td class="col-tags">vision</td>
+                  </tr>
+                  <tr>
+                    <td>3</td>
+                    <td>llama3.2:3b</td>
+                    <td>3.0B</td>
+                    <td class="col-quant">Q4_K_M</td>
+                    <td>~1.7 GB</td>
+                    <td class="fit">Fits</td>
+                    <td>71.2</td>
+                    <td class="col-speed">~65 t/s</td>
+                    <td class="col-tags">tools</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="top-pick"><span class="pick-label">Top pick:</span> qwen3:14b  •  <span class="pick-run">Run: ollama pull qwen3:14b</span></p>
+            <p class="specimen-note" aria-hidden="true">Example from the project readme. Not a live ranking.</p>
+          </div>
+        </figure>
+      </section>
+
+      <section class="ways" data-reveal aria-labelledby="ways-title">
+        <div class="sec-head sec-head-center">
+          <h2 id="ways-title">Three ways to run it.</h2>
+          <p>Same ranking, whichever way you start.</p>
+        </div>
+        <div class="routes-grid">
+          <a class="route-card" href="/getting-started/">
+            <span>
+              <h3>npx</h3>
+              <p>Run the published package without a global install.</p>
+            </span>
+            <span class="chev" aria-hidden="true">→</span>
+          </a>
+          <a class="route-card" href="/getting-started/">
+            <span>
+              <h3>npm</h3>
+              <p>Install the command, then run whollama.</p>
+            </span>
+            <span class="chev" aria-hidden="true">→</span>
+          </a>
+          <a class="route-card" href="https://github.com/tsanys/whollama">
+            <span>
+              <h3>brew</h3>
+              <p>On macOS: brew tap tsanys/whollama, then brew install whollama.</p>
+            </span>
+            <span class="chev" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="band" data-reveal aria-labelledby="band-title">
+        <h2 id="band-title">Run it on the machine you have.</h2>
+        <p>No account or API key is needed for recommendations.</p>
+        <div class="cta-cli cta-cli-light">
+          <span class="cta-prompt" aria-hidden="true">$</span>
+          <pre><code>npx @tsany/whollama</code></pre>
+        </div>
+      </section>
+
+      <section class="faq" data-reveal aria-labelledby="faq-title">
+        <h2 id="faq-title">Common questions.</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <button type="button" aria-expanded="false" aria-controls="faq-account">Does Whollama need an account?</button>
+            <div id="faq-account" hidden>
+              <p>No. Recommendations do not need an account or an API key.</p>
             </div>
           </div>
-          <aside class="command-note" aria-label="Quick start command">
-            <p class="note-label">Start from your terminal</p>
-            <pre><code>npx @tsany/whollama</code></pre>
-            <p>No account or API key is needed for recommendations.</p>
-          </aside>
-        </div>
-      </section>
-
-      <section class="field-section" aria-labelledby="signals-title">
-        <div class="section-intro">
-          <p class="eyebrow">What goes into a recommendation</p>
-          <h2 id="signals-title">A fit check, followed by a ranking.</h2>
-          <p>The score balances model quality with the limits and capabilities of your hardware.</p>
-        </div>
-        <dl class="signal-list">
-          <div>
-            <dt>Benchmark quality</dt>
-            <dd>LiveBench 2.0 is the active online benchmark. Historical fallback entries carry lower confidence when their source date is unverified.</dd>
+          <div class="faq-item">
+            <button type="button" aria-expanded="false" aria-controls="faq-daemon">Does it need the Ollama daemon?</button>
+            <div id="faq-daemon" hidden>
+              <p>Recommendations and comparisons do not. Pulling a model does.</p>
+            </div>
           </div>
-          <div>
-            <dt>Hardware fit</dt>
-            <dd>Whollama checks VRAM fit and available system memory before recommending a model.</dd>
+          <div class="faq-item">
+            <button type="button" aria-expanded="false" aria-controls="faq-offline">What if there is no network?</button>
+            <div id="faq-offline" hidden>
+              <p>whollama --offline skips network requests and uses the local cache or the bundled fallback.</p>
+            </div>
           </div>
-          <div>
-            <dt>Speed and recency</dt>
-            <dd>Estimated generation speed and the model's catalog update date contribute to the composite score.</dd>
+          <div class="faq-item">
+            <button type="button" aria-expanded="false" aria-controls="faq-node">Which Node version does it need?</button>
+            <div id="faq-node" hidden>
+              <p>Node.js 20.3.0 or newer.</p>
+            </div>
           </div>
-        </dl>
-      </section>
-
-      <section class="offline-section" aria-labelledby="offline-title">
-        <div class="offline-head">
-          <p class="eyebrow">Keep a local path</p>
-          <h2 id="offline-title">Recommendations still work offline.</h2>
-        </div>
-        <div class="offline-copy">
-          <p>Use the bundled catalog and benchmark fallback when you do not want Whollama to make network requests.</p>
-          <pre><code>whollama --offline</code></pre>
-          <a class="text-link" href="/benchmarks/">Read how benchmark sources are handled</a>
         </div>
       </section>
     </main>
 
-    <footer class="site-footer">
-      <a class="wordmark" href="/" aria-label="Whollama home"><img class="brand-logo" src="/lockup-light.svg" alt="" width="423" height="100"></a>
-      <p>Open source under the MIT License.</p>
-      <div class="footer-links">
-        <a href="https://github.com/tsanys/whollama">GitHub</a>
-        <a href="https://www.npmjs.com/package/@tsany/whollama">npm</a>
-        <a href="https://github.com/tsanys/whollama/issues">Report an issue</a>
+    <footer class="site-footer site-footer-dark" data-reveal>
+      <div class="footer-top">
+        <div class="footer-brand-block">
+          <a class="footer-brand" href="/" aria-label="Whollama home"></a>
+          <p>Ranks Ollama models that fit the machine you have.</p>
+          <p class="footer-meta">Open source under the MIT License.</p>
+        </div>
+        <div class="footer-cols">
+          <div>
+            <p>Product</p>
+            <a href="/getting-started/">Getting started</a>
+            <a href="/benchmarks/">Benchmark notes</a>
+          </div>
+          <div>
+            <p>Source</p>
+            <a href="https://github.com/tsanys/whollama">GitHub</a>
+            <a href="https://www.npmjs.com/package/@tsany/whollama">npm</a>
+            <a href="https://github.com/tsanys/whollama/issues">Report an issue</a>
+          </div>
+        </div>
       </div>
+      <div class="footer-giant" aria-hidden="true"></div>
     </footer>
   </body>
 </html>

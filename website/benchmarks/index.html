@@ -12,7 +12,7 @@
     <link rel="manifest" href="/site.webmanifest">
     <link rel="preload" href="/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/JetBrainsMono-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/styles.css?v=6">
+    <link rel="stylesheet" href="/styles.css?v=21">
     <title>Benchmark sources and ranking | Whollama</title>
     <meta property="og:type" content="article">
     <meta property="og:title" content="Benchmark sources and ranking | Whollama">
@@ -21,8 +21,8 @@
     <meta property="og:image" content="https://whollama.tsany.dev/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Whollama — the right Ollama model for your machine">
-    <script src="/site.js" defer></script>
+    <meta property="og:image:alt" content="Whollama ranks Ollama models that fit the machine you have.">
+    <script src="/site.js?v=14" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -31,70 +31,103 @@
       <nav aria-label="Main navigation">
         <a href="/getting-started/">Getting started</a>
         <a aria-current="page" href="/benchmarks/">Benchmark notes</a>
-        <a class="nav-source" href="https://github.com/tsanys/whollama">
-          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
-          <span>GitHub</span>
-        </a>
       </nav>
+      <div class="header-actions">
+        <a class="icon-link" href="https://github.com/tsanys/whollama" aria-label="GitHub">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        </a>
+        <a class="pill-button" href="/getting-started/">Install</a>
+      </div>
     </header>
 
-    <main id="main" class="article" tabindex="-1">
-      <header class="article-header">
-        <p class="eyebrow">Field note / Scoring</p>
-        <h1>Scores need context.</h1>
-        <p class="article-lede">Whollama combines benchmark quality with hardware fit, estimated speed, and model recency. A high benchmark score alone does not decide the recommendation.</p>
-      </header>
-
-      <section class="article-block" aria-labelledby="online-title">
-        <h2 id="online-title">Online source</h2>
-        <p>LiveBench 2.0 is the active online benchmark source. Whollama records the release date separately from the time it fetched the data. If a refresh fails or returns too few models, the CLI reports the fallback and its reason.</p>
-        <p>Whollama does not average raw scores from unlike benchmark sources.</p>
+    <main id="main" tabindex="-1">
+      <section class="page-hero page-hero-split" data-reveal>
+        <div>
+          <p class="status-pill"><span class="status-dot" aria-hidden="true"></span>LiveBench 2.0</p>
+          <h1>Scores need <span class="accent">context.</span></h1>
+        </div>
+        <div>
+          <p>Whollama combines benchmark quality with hardware fit, estimated speed, and model recency. A high benchmark score alone does not decide the recommendation.</p>
+        </div>
+        <div class="stat-row">
+          <p><strong>50</strong><span>Benchmark quality</span></p>
+          <p><strong>25</strong><span>VRAM fit</span></p>
+          <p><strong>15</strong><span>Estimated speed</span></p>
+        </div>
+        <p class="page-lead">The remaining 10 points are model recency. Benchmark quality is the measured score scaled by the confidence tier of the match. Whollama does not average raw scores from unlike sources.</p>
       </section>
 
-      <section class="article-block" aria-labelledby="fallback-title">
-        <h2 id="fallback-title">Historical fallback</h2>
-        <p>Older bundled and cached entries remain available for models without a current primary-source score. Entries without dated primary-source provenance receive lower confidence in the ranking.</p>
-        <p>The bundled benchmark file is retained as-is. It is not a newly generated, uniformly dated snapshot. No newly fetched LiveBench scores are included in the package while redistribution terms are being verified.</p>
+      <section class="page" data-reveal>
+        <div class="routes-grid">
+          <article class="route-card">
+            <h3>Online source</h3>
+            <p>LiveBench 2.0 is the active online benchmark. Whollama records the release date separately from the time it fetched the data. If a refresh fails or returns too few models, the CLI reports the fallback and its reason.</p>
+          </article>
+          <article class="route-card">
+            <h3>Historical fallback</h3>
+            <p>Older bundled and cached entries remain for models without a current primary-source score. Entries without dated provenance receive lower confidence. The bundled file is retained as-is. It is not a newly generated, uniformly dated snapshot.</p>
+          </article>
+          <article class="route-card">
+            <h3>Hardware fit</h3>
+            <p>VRAM fit affects the score. Recommendations also filter models that cannot run on the selected hardware unless all models are requested.</p>
+          </article>
+        </div>
       </section>
 
-      <section class="article-block" aria-labelledby="factors-title">
-        <h2 id="factors-title">Other ranking factors</h2>
-        <dl class="command-list">
-          <div>
-            <dt>Benchmark quality</dt>
-            <dd>Measured score is adjusted by the confidence tier of the match.</dd>
-          </div>
-          <div>
-            <dt>Hardware fit</dt>
-            <dd>VRAM fit affects the score; recommendations also filter models that cannot run on the selected hardware unless all models are requested.</dd>
-          </div>
-          <div>
-            <dt>Estimated speed</dt>
-            <dd>Speed is estimated from hardware and model characteristics. A local benchmark can calibrate that estimate.</dd>
-          </div>
-          <div>
-            <dt>Model recency</dt>
-            <dd>The model's catalog update date contributes to the composite score. Missing dates use a neutral recency value.</dd>
-          </div>
-        </dl>
+      <section class="page" data-reveal>
+        <h2 class="page-title">The other factors</h2>
+        <div class="command-grid">
+          <article class="command-card">
+            <h3>Benchmark quality</h3>
+            <p>Measured score is adjusted by the confidence tier of the match.</p>
+          </article>
+          <article class="command-card">
+            <h3>Estimated speed</h3>
+            <p>Speed is estimated from hardware and model characteristics. A local benchmark can calibrate that estimate.</p>
+          </article>
+          <article class="command-card">
+            <h3>Model recency</h3>
+            <p>The catalog update date contributes to the composite score. Missing dates use a neutral recency value.</p>
+          </article>
+          <article class="command-card">
+            <h3>Redistribution</h3>
+            <p>No newly fetched LiveBench scores are included in the package while redistribution terms are being verified.</p>
+          </article>
+        </div>
       </section>
 
-      <section class="article-block closing-block">
-        <h2>Run it offline</h2>
+      <section class="band page-band" data-reveal aria-labelledby="offline-title">
+        <h2 id="offline-title">Run it offline.</h2>
         <p>Offline mode skips network requests and uses the local cache or bundled fallback data.</p>
-        <pre><code>whollama --offline</code></pre>
-        <a class="button button-primary" href="/getting-started/">Install Whollama</a>
+        <div class="cta-cli cta-cli-light">
+          <span class="cta-prompt" aria-hidden="true">$</span>
+          <pre><code>whollama --offline</code></pre>
+        </div>
       </section>
     </main>
 
-    <footer class="site-footer">
-      <a class="wordmark" href="/" aria-label="Whollama home"><img class="brand-logo" src="/lockup-light.svg" alt="" width="423" height="100"></a>
-      <p>Open source under the MIT License.</p>
-      <div class="footer-links">
-        <a href="https://github.com/tsanys/whollama">GitHub</a>
-        <a href="https://www.npmjs.com/package/@tsany/whollama">npm</a>
-        <a href="https://github.com/tsanys/whollama/issues">Report an issue</a>
+    <footer class="site-footer site-footer-dark" data-reveal>
+      <div class="footer-top">
+        <div class="footer-brand-block">
+          <a class="footer-brand" href="/" aria-label="Whollama home"></a>
+          <p>Ranks Ollama models that fit the machine you have.</p>
+          <p class="footer-meta">Open source under the MIT License.</p>
+        </div>
+        <div class="footer-cols">
+          <div>
+            <p>Product</p>
+            <a href="/getting-started/">Getting started</a>
+            <a href="/benchmarks/">Benchmark notes</a>
+          </div>
+          <div>
+            <p>Source</p>
+            <a href="https://github.com/tsanys/whollama">GitHub</a>
+            <a href="https://www.npmjs.com/package/@tsany/whollama">npm</a>
+            <a href="https://github.com/tsanys/whollama/issues">Report an issue</a>
+          </div>
+        </div>
       </div>
+      <div class="footer-giant" aria-hidden="true"></div>
     </footer>
   </body>
 </html>
